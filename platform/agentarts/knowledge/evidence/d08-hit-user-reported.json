@@ -1,0 +1,56 @@
+{
+  "source": "User-pasted AgentArts KB hit-test results, not an API capture",
+  "knowledge_base": "demo-travel-v1",
+  "document": "demo-travel-v1.md",
+  "target_clause": "D08",
+  "policy_version": "demo-travel-v1",
+  "score": 1.0,
+  "condition": {
+    "has_local_transport": false
+  },
+  "required": false,
+  "optional_no_supply_verified": true,
+  "hit_check_passed": true,
+  "retrieval_method": null,
+  "retrieval_parameters": null,
+  "hits": [
+    {
+      "clause_id": "D08",
+      "score": 1.0
+    },
+    {
+      "clause_id": "D07",
+      "score": 0.91
+    },
+    {
+      "clause_id": "D01",
+      "score": 0.49
+    },
+    {
+      "clause_id": "D02",
+      "score": 0.34
+    },
+    {
+      "clause_id": "D04",
+      "score": 0.04
+    },
+    {
+      "clause_id": "D03",
+      "score": 0.02
+    },
+    {
+      "clause_id": null,
+      "score": 0.02
+    },
+    {
+      "clause_id": "D05",
+      "score": 0.01
+    },
+    {
+      "clause_id": "D06",
+      "score": 0.01
+    }
+  ],
+  "business_advice_added": false,
+  "agent_rag_generation_verified": false
+}

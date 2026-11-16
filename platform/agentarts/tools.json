@@ -1,0 +1,37 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Travel Material Probe Tools", "version": "0.1.0"},
+  "paths": {
+    "/internal/tools/pdf-pages": {
+      "post": {
+        "operationId": "read_pdf_pages",
+        "summary": "Read the actual text PDF belonging to a task",
+        "security": [{"ServiceKey": []}],
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {
+            "type": "object",
+            "required": ["task_id", "document_id"],
+            "properties": {"task_id": {"type": "string"}, "document_id": {"type": "string"}}
+          }}}
+        },
+        "responses": {
+          "200": {
+            "description": "Extracted source pages, not fixture expected answers",
+            "content": {"application/json": {"schema": {
+              "type": "object",
+              "required": ["page_count", "pages"],
+              "properties": {
+                "page_count": {"type": "integer"},
+                "pages": {"type": "array", "items": {"type": "object", "properties": {
+                  "page": {"type": "integer"}, "text": {"type": "string"}
+                }}}
+              }
+            }}}
+          }
+        }
+      }
+    }
+  },
+  "components": {"securitySchemes": {"ServiceKey": {"type": "apiKey", "in": "header", "name": "X-Service-Key"}}}
+}

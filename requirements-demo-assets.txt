@@ -1,0 +1,4 @@
+# P0.1 asset generation/verification environment; app dependencies follow later tasks.
+pytest==7.4.4
+pypdf==6.19.0
+reportlab==5.1.0

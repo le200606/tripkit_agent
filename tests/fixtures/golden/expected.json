@@ -1,0 +1,165 @@
+{
+  "contract_version": "golden-demo-v1",
+  "policy_version": "demo-travel-v1",
+  "status": "标准答案及PDF正文来源；实际文本PDF在Phase 0制作并核验，尚未执行模型识别",
+  "trip": {
+    "traveler_name": "张明",
+    "trip_type": "conference",
+    "activity_title": "智能应用交流会",
+    "origin_city": "广州",
+    "destination_city": "北京",
+    "start_date": "2026-11-10",
+    "end_date": "2026-11-13",
+    "outbound_mode": "rail",
+    "return_mode": "rail",
+    "has_lodging": true,
+    "has_local_transport": false
+  },
+  "required_keys": [
+    "conference_notice",
+    "outbound_transport",
+    "return_transport",
+    "lodging_invoice",
+    "lodging_detail"
+  ],
+  "documents": [
+    {
+      "fixture_id": "G01",
+      "original_name": "微信文件_20261106.pdf",
+      "source_text": "sources/G01.txt",
+      "material_type": "rail_ticket",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-10",
+        "origin_station": "广州南",
+        "destination_station": "北京西",
+        "amount": "862.00"
+      },
+      "requirement_key": "outbound_transport",
+      "expected_status": "satisfied",
+      "export_path": "01_交通/往程_2026-11-10_广州南-北京西_高铁票.pdf"
+    },
+    {
+      "fixture_id": "G02",
+      "original_name": "document(3).pdf",
+      "source_text": "sources/G02.txt",
+      "material_type": "lodging_invoice",
+      "fields": {
+        "merchant_name": "北京知行酒店有限公司",
+        "invoice_number": "DEMO202611130001",
+        "issue_date": "2026-11-13",
+        "amount": "1350.00"
+      },
+      "requirement_key": "lodging_invoice",
+      "expected_status": "satisfied",
+      "export_path": "02_住宿/住宿发票_北京知行酒店有限公司.pdf"
+    },
+    {
+      "fixture_id": "G03",
+      "original_name": "附件2.pdf",
+      "source_text": "sources/G03.txt",
+      "material_type": "conference_notice",
+      "fields": {
+        "activity_title": "智能应用交流会",
+        "activity_city": "北京",
+        "activity_start": "2026-11-11",
+        "activity_end": "2026-11-12"
+      },
+      "requirement_key": "conference_notice",
+      "expected_status": "satisfied",
+      "export_path": "03_会议活动/会议通知_智能应用交流会.pdf"
+    },
+    {
+      "fixture_id": "G04",
+      "original_name": "abc.pdf",
+      "source_text": "sources/G04.txt",
+      "material_type": "lodging_detail",
+      "fields": {
+        "guest_name": "张明",
+        "hotel_name": "北京知行酒店有限公司",
+        "hotel_city": "北京",
+        "stay_start": "2026-11-10",
+        "stay_end": "2026-11-13",
+        "amount": "1350.00"
+      },
+      "requirement_key": "lodging_detail",
+      "expected_status": "satisfied",
+      "export_path": "02_住宿/住宿明细_2026-11-10_2026-11-13_北京知行酒店有限公司.pdf"
+    },
+    {
+      "fixture_id": "G05",
+      "original_name": "发票.pdf",
+      "source_text": "sources/G05.txt",
+      "material_type": "rail_ticket",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-13",
+        "origin_station": "北京西",
+        "destination_station": "广州南",
+        "amount": "862.00"
+      },
+      "requirement_key": "return_transport",
+      "expected_status": "satisfied",
+      "export_path": "01_交通/返程_2026-11-13_北京西-广州南_高铁票.pdf"
+    }
+  ],
+  "batches": [
+    {
+      "fixture_ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "required_total": 5,
+      "satisfied_total": 4,
+      "missing_keys": [
+        "return_transport"
+      ],
+      "pending_keys": [],
+      "can_package": false,
+      "advice": {
+        "requirement_key": "return_transport",
+        "clause_ids": [
+          "D02"
+        ],
+        "must_mention": [
+          "返程交通材料",
+          "本次往程已识别",
+          "原购票渠道"
+        ],
+        "must_not_claim": "用户没有购买返程票"
+      }
+    },
+    {
+      "fixture_ids": [
+        "G05"
+      ],
+      "required_total": 5,
+      "satisfied_total": 5,
+      "missing_keys": [],
+      "pending_keys": [],
+      "can_package": true
+    }
+  ],
+  "package": {
+    "directory": "2026-11_北京_会议差旅材料",
+    "pdf_count": 5,
+    "additional_files": [
+      "报销材料清单.md"
+    ],
+    "expect_amount_summary": false
+  },
+  "matching_notes": [
+    "酒店名称在发票与住宿明细中一致；明细有入住人、城市及期间；任务仅有一次住宿关系，因此可自动关联。",
+    "住宿明细不含发票号码，不以虚构关联字段实现匹配。",
+    "发票号是明显演示编号；合成内容不模拟真实有效税票。",
+    "黄金样例fields保留提取标准答案，不表示所有字段都是Q4匹配门槛；交通乘客、日期、出发地、目的地属于匹配关键字段；住宿发票金额、号码等若不影响类型与归属，缺失本身不阻止清单项满足。"
+  ],
+  "ambiguity_fixture": {
+    "base_fixture_id": "G04",
+    "variant": "去除酒店城市和地址，酒店名称改为无法对应发票的简称；保留入住人和日期。",
+    "expected": "住宿明细及关联不明确的发票进入pending_confirmation；用户确认真实归属后重匹配。",
+    "golden_main": false
+  }
+}

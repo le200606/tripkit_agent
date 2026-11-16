@@ -1,0 +1,6 @@
+{
+  "filename": "ambiguous-hotel.pdf",
+  "material_type": "lodging_invoice",
+  "fields": {"merchant_name": "知行酒店", "invoice_number": null, "issue_date": null, "amount": null},
+  "text": ["演示材料（合成）", "住宿电子发票", "商户名称：知行酒店", "服务项目：住宿服务", "票面商户为酒店简称，请结合住宿明细核对归属。"]
+}

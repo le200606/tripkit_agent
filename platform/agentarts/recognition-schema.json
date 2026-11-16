@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RecognitionResult",
+  "type": "object",
+  "required": ["document_id", "material_type", "fields", "evidence", "ambiguities"],
+  "properties": {
+    "document_id": {"type": "string"},
+    "material_type": {
+      "type": "string",
+      "enum": ["rail_ticket", "flight_document", "lodging_invoice", "lodging_detail", "conference_notice", "training_notice", "local_transport_invoice", "payment_proof", "other"]
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": {"type": ["string", "null"]}
+    },
+    "evidence": {
+      "type": "object"
+    },
+    "ambiguities": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

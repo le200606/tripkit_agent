@@ -1,0 +1,12 @@
+import {useEffect,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {TaskForm} from './TaskForm';
+import {TaskWorkspace} from './TaskWorkspace';
+import {api} from './api';
+import type {Task} from './types';
+import './styles.css';
+function App(){const[task,setTask]=useState<Task|null>(null),[loading,setLoading]=useState(location.pathname.startsWith('/tasks/')),[error,setError]=useState('');
+ useEffect(()=>{const id=location.pathname.match(/^\/tasks\/([^/]+)$/)?.[1];if(id)api<Task>('/tasks/'+id).then(setTask).catch(e=>setError(String(e))).finally(()=>setLoading(false));},[]);
+ if(loading)return <main>正在读取任务…</main>;if(error)return <main role="alert">{error}</main>;
+ return task?<TaskWorkspace initial={task}/>:<TaskForm onCreated={t=>{history.pushState(null,'','/tasks/'+t.id);setTask(t);}}/>;
+}createRoot(document.getElementById('root')!).render(<App/>);

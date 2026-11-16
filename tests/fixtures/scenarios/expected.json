@@ -1,0 +1,23 @@
+{
+  "training": {
+    "filename": "training.pdf",
+    "material_type": "training_notice",
+    "fields": {"activity_title": "智能应用开发培训", "activity_city": "北京", "activity_start": "2026-11-11", "activity_end": "2026-11-12"},
+    "export_path": "03_会议活动/培训通知_智能应用开发培训.pdf",
+    "text": ["演示材料（合成）", "培训通知", "培训名称：智能应用开发培训", "培训城市：北京", "培训开始日期：2026-11-11", "培训结束日期：2026-11-12", "主办方：知行技术交流中心", "请参训人员按通知日期参加课程。"]
+  },
+  "flight": {
+    "filename": "flight.pdf",
+    "material_type": "flight_document",
+    "fields": {"passenger_name": "张明", "travel_date": "2026-11-10", "origin_location": "广州白云国际机场", "destination_location": "北京首都国际机场"},
+    "export_path": "01_交通/往程_2026-11-10_广州白云国际机场-北京首都国际机场_飞机票.pdf",
+    "text": ["演示材料（合成）", "航空运输电子客票行程单", "旅客姓名：张明", "乘机日期：2026-11-10", "出发机场：广州白云国际机场", "到达机场：北京首都国际机场", "航班号：DEMO1001", "本单用于证明航空出行行程。"]
+  },
+  "local": {
+    "filename": "local.pdf",
+    "material_type": "local_transport_invoice",
+    "fields": {"service_date": "2026-11-11", "merchant_name": "北京畅行出租汽车有限公司"},
+    "export_path": "01_交通/市内交通_2026-11-11_北京畅行出租汽车有限公司.pdf",
+    "text": ["演示材料（合成）", "市内出租汽车电子凭证", "服务日期：2026-11-11", "商户名称：北京畅行出租汽车有限公司", "服务项目：市内出租汽车客运服务", "金额：42.00元", "本凭证为合成演示材料，不具有报销效力。"]
+  }
+}

@@ -1,0 +1,35 @@
+.env
+docs/
+.venv-demo/
+.superpowers/
+__pycache__/
+.pytest_cache/
+tmp/
+data/
+.npm-cache/
+node_modules/
+frontend/dist/
+
+# Legacy probe and manual HTTP samples
+/app/tools.py
+/test_main.http
+
+# Regression test code (keep PDF fixtures and expected-answer data)
+/tests/test_*.py
+/tests/integration/test_*.py
+/tests/evaluation/test_*.py
+/frontend/e2e/golden.spec.ts
+/frontend/playwright.config.ts
+
+# PDF generation scripts (keep generated PDFs)
+/scripts/make_demo_pdfs.py
+/tests/fixtures/scenarios/make_pdfs.py
+/tests/fixtures/scenarios/confirmation/make_pdf.py
+
+# Local environment and IDE metadata
+/.venv/
+/.idea/
+
+# Test-only configuration and retired probe dependencies
+/pytest.ini
+/requirements-probe.txt

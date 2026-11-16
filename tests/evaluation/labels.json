@@ -1,0 +1,285 @@
+{
+  "version": "p6-evaluation-v1",
+  "base_trip": {
+    "traveler_name": "张明",
+    "trip_type": "conference",
+    "activity_title": "智能应用交流会",
+    "origin_city": "广州",
+    "destination_city": "北京",
+    "start_date": "2026-11-10",
+    "end_date": "2026-11-13",
+    "outbound_mode": "rail",
+    "return_mode": "rail",
+    "has_lodging": true,
+    "has_local_transport": false
+  },
+  "description": "Independent synthetic labels fixed before real calls. Null means absent. Matching invoices uses explicitly labelled G04 support, not a live-recognized support claim.",
+  "cases": [
+    {
+      "id": "E01",
+      "filename": "sample-01.pdf",
+      "material_type": "rail_ticket",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-10",
+        "origin_station": "广州南",
+        "destination_station": "北京西"
+      },
+      "requirement_key": "outbound_transport",
+      "expected_status": "satisfied",
+      "trip_patch": {},
+      "support_golden_lodging_detail": false,
+      "text": [
+        "铁路电子客票",
+        "乘客 | 张明",
+        "行程日期 | 2026-11-10",
+        "起站 | 广州南",
+        "终站 | 北京西",
+        "二等座 车次 G-DEMO"
+      ]
+    },
+    {
+      "id": "E02",
+      "filename": "sample-02.pdf",
+      "material_type": "rail_ticket",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-13",
+        "origin_station": "北京西",
+        "destination_station": "广州南"
+      },
+      "requirement_key": "return_transport",
+      "expected_status": "satisfied",
+      "trip_patch": {},
+      "support_golden_lodging_detail": false,
+      "text": [
+        "铁路旅客运输电子凭证",
+        "张明于2026年11月13日乘高铁，",
+        "从北京西站出发，到达广州南站。",
+        "本凭证证明该旅客的铁路行程。"
+      ]
+    },
+    {
+      "id": "E03",
+      "filename": "sample-03.pdf",
+      "material_type": "lodging_invoice",
+      "fields": {
+        "merchant_name": "北京知行酒店有限公司"
+      },
+      "requirement_key": "lodging_invoice",
+      "expected_status": "satisfied",
+      "trip_patch": {},
+      "support_golden_lodging_detail": true,
+      "text": [
+        "住宿电子发票",
+        "销售方（酒店）：北京知行酒店有限公司",
+        "项目：住宿服务",
+        "本样例未列示发票号码及金额。"
+      ]
+    },
+    {
+      "id": "E04",
+      "filename": "sample-04.pdf",
+      "material_type": "lodging_invoice",
+      "fields": {
+        "merchant_name": "北京知行酒店朝阳分店"
+      },
+      "requirement_key": "lodging_invoice",
+      "expected_status": "pending_confirmation",
+      "trip_patch": {},
+      "support_golden_lodging_detail": true,
+      "text": [
+        "住宿服务电子发票",
+        "销售方名称：北京知行酒店朝阳分店",
+        "项目名称：客房住宿",
+        "金额：1350.00",
+        "开票日期：2026-11-13"
+      ]
+    },
+    {
+      "id": "E05",
+      "filename": "sample-05.pdf",
+      "material_type": "lodging_detail",
+      "fields": {
+        "guest_name": "张明",
+        "hotel_name": "北京知行酒店有限公司",
+        "hotel_city": "北京",
+        "stay_start": "2026-11-10",
+        "stay_end": "2026-11-13"
+      },
+      "requirement_key": "lodging_detail",
+      "expected_status": "satisfied",
+      "trip_patch": {},
+      "support_golden_lodging_detail": false,
+      "text": [
+        "客房入住结算明细",
+        "宾客：张明",
+        "酒店：北京知行酒店有限公司",
+        "所在城市：北京",
+        "入住/退房：2026-11-10 / 2026-11-13",
+        "住宿三晚；费用另行结算。"
+      ]
+    },
+    {
+      "id": "E06",
+      "filename": "sample-06.pdf",
+      "material_type": "conference_notice",
+      "fields": {
+        "activity_title": "智能应用交流会",
+        "activity_city": "北京",
+        "activity_start": "2026-11-11",
+        "activity_end": "2026-11-12"
+      },
+      "requirement_key": "conference_notice",
+      "expected_status": "satisfied",
+      "trip_patch": {},
+      "support_golden_lodging_detail": false,
+      "text": [
+        "会议安排函",
+        "兹定于2026年11月11日至12日，",
+        "在北京举办智能应用交流会。",
+        "请与会代表按活动时间参加。"
+      ]
+    },
+    {
+      "id": "E07",
+      "filename": "sample-07.pdf",
+      "material_type": "training_notice",
+      "fields": {
+        "activity_title": "智能应用开发培训",
+        "activity_city": "北京",
+        "activity_start": "2026-11-11",
+        "activity_end": "2026-11-12"
+      },
+      "requirement_key": "training_notice",
+      "expected_status": "satisfied",
+      "trip_patch": {
+        "trip_type": "training",
+        "activity_title": "智能应用开发培训"
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "关于参加课程的通知",
+        "培训名称：智能应用开发培训",
+        "授课城市：北京",
+        "课程日期：2026年11月11日至2026年11月12日",
+        "本活动为培训，不是会议。"
+      ]
+    },
+    {
+      "id": "E08",
+      "filename": "sample-08.pdf",
+      "material_type": "flight_document",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-10",
+        "origin_location": "广州白云国际机场",
+        "destination_location": "北京首都国际机场"
+      },
+      "requirement_key": "outbound_transport",
+      "expected_status": "satisfied",
+      "trip_patch": {
+        "outbound_mode": "flight"
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "航空运输电子客票行程单",
+        "旅客：张明",
+        "乘机日：2026-11-10",
+        "起飞机场：广州白云国际机场",
+        "到达机场：北京首都国际机场",
+        "航班 DEMO801"
+      ]
+    },
+    {
+      "id": "E09",
+      "filename": "sample-09.pdf",
+      "material_type": "flight_document",
+      "fields": {
+        "passenger_name": "张明",
+        "travel_date": "2026-11-13",
+        "origin_location": "北京大兴国际机场",
+        "destination_location": "广州白云国际机场"
+      },
+      "requirement_key": "return_transport",
+      "expected_status": "satisfied",
+      "trip_patch": {
+        "return_mode": "flight"
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "航空旅客行程凭证",
+        "张明，2026年11月13日乘机。",
+        "出发地：北京大兴国际机场",
+        "目的地：广州白云国际机场",
+        "航班 DEMO902"
+      ]
+    },
+    {
+      "id": "E10",
+      "filename": "sample-10.pdf",
+      "material_type": "local_transport_invoice",
+      "fields": {
+        "service_date": "2026-11-10",
+        "merchant_name": "北京安行出租汽车有限公司"
+      },
+      "requirement_key": "local_transport",
+      "expected_status": "satisfied",
+      "trip_patch": {
+        "has_local_transport": true
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "出租汽车电子凭证",
+        "服务日期：2026年11月10日",
+        "开票商户：北京安行出租汽车有限公司",
+        "服务项目：市内出租汽车客运",
+        "实付：48.00元"
+      ]
+    },
+    {
+      "id": "E11",
+      "filename": "sample-11.pdf",
+      "material_type": "local_transport_invoice",
+      "fields": {
+        "service_date": "2026-11-12",
+        "merchant_name": null
+      },
+      "requirement_key": "local_transport",
+      "expected_status": "pending_confirmation",
+      "trip_patch": {
+        "has_local_transport": true
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "市内出租汽车电子凭证",
+        "服务时间：2026-11-12",
+        "服务项目：出租汽车客运",
+        "商户名称：未记载",
+        "金额：35.00元"
+      ]
+    },
+    {
+      "id": "E12",
+      "filename": "sample-12.pdf",
+      "material_type": "local_transport_invoice",
+      "fields": {
+        "service_date": "2026-11-14",
+        "merchant_name": "北京安行出租汽车有限公司"
+      },
+      "requirement_key": "local_transport",
+      "expected_status": "missing",
+      "trip_patch": {
+        "has_local_transport": true
+      },
+      "support_golden_lodging_detail": false,
+      "text": [
+        "市内交通出租车凭证",
+        "商户名称：北京安行出租汽车有限公司",
+        "服务日期：2026-11-14",
+        "服务项目：市内出租汽车客运",
+        "金额：56.00元"
+      ]
+    }
+  ]
+}
