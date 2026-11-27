@@ -13,7 +13,8 @@ from app import agentarts
 from app.db import documents, materials, packages, trips
 from app.packaging import build_package
 from app.processing import process_batch, reconcile
-from app.schemas import DocumentPatch, TripInput
+from app.schemas import DocumentPatch, RouteCheck, TransportRouteCheckRequest, TripInput
+from app.route_check import normalize_location_text, resolve_route_async
 from app.tasks import TaskService
 
 
@@ -136,31 +137,81 @@ def create_app(data_dir=None, recognizer=None, service_key=None, explainer=None)
             body = DocumentPatch.model_validate(await request.json())
         except (ValueError, ValidationError):
             return JSONResponse({'code': 'INVALID_INPUT', 'message': '请检查任务编号、材料类型和修正字段'}, status_code=422)
+        owned_revision = None
+        failure = '材料修正请求已中断'
         try:
+            # Snapshot only: no transaction or lock spans the map await.
             with service.lock:
                 service.document(document_id, body.task_id)
                 row = service.row(body.task_id)
                 if row['batch_state'] in ('queued', 'processing'):
                     return JSONResponse({'code': 'TASK_BUSY', 'message': '本批材料处理中，完成后可继续操作'}, status_code=409)
-                with service.engine.begin() as conn:
+                with service.engine.connect() as conn:
                     material = conn.execute(select(materials).where(materials.c.document_id == document_id)).mappings().first()
-                    if material is None:
-                        return JSONResponse({'code': 'DOCUMENT_NOT_READY', 'message': '材料尚无识别结果，请删除后补传'}, status_code=409)
-                    override = dict(material['override_json'] or {})
-                    if body.fields is not None:
-                        override['fields'] = {**override.get('fields', {}), **body.fields}
-                    if body.material_type is not None:
-                        override['material_type'] = body.material_type
-                    confirmation = (body.assignment_confirmation.model_dump() if body.assignment_confirmation is not None
-                                    else material['assignment_confirmation_json'])
-                    revision = row['revision'] + 1
+                if material is None:
+                    return JSONResponse({'code': 'DOCUMENT_NOT_READY', 'message': '材料尚无识别结果，请删除后补传'}, status_code=409)
+                old = next(d['recognition'] for d in service.document_views(body.task_id) if d['id'] == document_id)
+                override = dict(material['override_json'] or {})
+                if 'fields' in body.model_fields_set and body.fields is not None:
+                    changes = dict(body.fields)
+                    for name in ('origin_station', 'destination_station', 'origin_location', 'destination_location'):
+                        if name in changes and normalize_location_text(changes[name]) is None:
+                            changes[name] = None
+                    override['fields'] = {**override.get('fields', {}), **changes}
+                if 'material_type' in body.model_fields_set and body.material_type is not None:
+                    override['material_type'] = body.material_type
+                kind = override.get('material_type', old['material_type'])
+                fields = {**old['fields'], **override.get('fields', {})}
+                endpoint_names = {'rail_ticket': ('origin_station', 'destination_station'),
+                                  'flight_document': ('origin_location', 'destination_location')}
+                type_changed = kind != old['material_type']
+                location_changed = kind in endpoint_names and any(
+                    normalize_location_text(fields.get(name)) != normalize_location_text(old['fields'].get(name))
+                    for name in endpoint_names[kind])
+                confirmation = material['assignment_confirmation_json']
+                if 'assignment_confirmation' in body.model_fields_set and body.assignment_confirmation is not None:
+                    confirmation = body.assignment_confirmation.model_dump()
+                if type_changed or location_changed:
+                    confirmation = {}
+
+            if type_changed or location_changed:
+                if kind in endpoint_names:
+                    origin_name, destination_name = endpoint_names[kind]
+                    previous = RouteCheck.model_validate(old['route_check']) if old.get('route_check') is not None else None
+                    check = await resolve_route_async(row['input_json'], 'rail' if kind == 'rail_ticket' else 'flight',
+                                                      fields.get(origin_name), fields.get(destination_name), previous=previous)
+                    override['route_check'] = check.model_dump()
+                else:
+                    override['route_check'] = None
+
+            with service.lock:
+                current = service.row(body.task_id)
+                if current['revision'] != row['revision'] or current['batch_state'] in ('queued', 'processing'):
+                    return JSONResponse({'code': 'TASK_CHANGED', 'message': '任务已变更或正在处理，请刷新后重试'}, status_code=409)
+                revision = row['revision'] + 1
+                with service.engine.begin() as conn:
                     conn.execute(update(materials).where(materials.c.document_id == document_id).values(
                         override_json=override, assignment_confirmation_json=confirmation))
                     conn.execute(update(trips).where(trips.c.id == body.task_id).values(
-                        revision=revision, batch_state='processing', advice_json=[]))
+                        revision=revision, batch_state='processing', advice_json=[],
+                        progress_json={k: v for k, v in current['progress_json'].items() if k != 'error'}))
+                owned_revision = revision
+            return await run_in_threadpool(reconcile, service, body.task_id, revision)
         except HTTPException as exc:
             return JSONResponse({'code': 'DOCUMENT_NOT_FOUND', 'message': str(exc.detail)}, status_code=exc.status_code)
-        return await run_in_threadpool(reconcile, service, body.task_id, revision)
+        except Exception as exc:
+            failure = str(exc) or type(exc).__name__
+            return JSONResponse({'code': 'DOCUMENT_PATCH_FAILED', 'message': '材料修正核对失败，请刷新后重试'}, status_code=500)
+        finally:
+            if owned_revision is not None:
+                with service.lock:
+                    current = service.row(body.task_id)
+                    if current['revision'] == owned_revision and current['batch_state'] == 'processing':
+                        with service.engine.begin() as conn:
+                            conn.execute(update(trips).where(
+                                trips.c.id == body.task_id, trips.c.revision == owned_revision,
+                                trips.c.batch_state == 'processing').values(
+                                    batch_state='failed', progress_json={**current['progress_json'], 'error': failure}))
 
     @app.post('/api/v1/tasks/{task_id}/packages')
     def generate_package(task_id: str):
@@ -188,6 +239,14 @@ def create_app(data_dir=None, recognizer=None, service_key=None, explainer=None)
             raise HTTPException(404, detail='材料包不存在')
         path = service.data_dir / package['storage_key']
         return FileResponse(path, media_type='application/zip', filename=path.name)
+
+    @app.post('/internal/tools/transport-route-check', response_model=RouteCheck)
+    async def transport_route_check(body: TransportRouteCheckRequest, request: Request):
+        if not key or not secrets.compare_digest(request.headers.get('X-Service-Key', '').encode(), key.encode()):
+            raise HTTPException(401, detail='Invalid service key')
+        trip = service.row(body.task_id)['input_json']
+        service.document(body.document_id, body.task_id)
+        return await resolve_route_async(trip, body.transport_type, body.origin_text, body.destination_text)
 
     @app.post('/internal/tools/pdf-pages')
     def pdf_pages(body: dict, request: Request):

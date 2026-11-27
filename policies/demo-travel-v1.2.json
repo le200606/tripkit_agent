@@ -1,0 +1,158 @@
+{
+  "policy_version": "demo-travel-v1.2",
+  "scope": "比赛Demo制度，非真实单位制度",
+  "clauses": [
+    {
+      "clause_id": "D01",
+      "title": "往程交通材料",
+      "condition": {
+        "always": true
+      },
+      "requirement_key": "outbound_transport",
+      "required": true,
+      "min_count": 1,
+      "body": "根据往程方式提供一份能够说明从出发城市前往目的城市的交通凭证。",
+      "why_needed": "证明本次差旅的往程行程。",
+      "required_fields": [
+        "passenger_name",
+        "travel_date",
+        "origin",
+        "destination"
+      ],
+      "how_to_supply": "从原购票渠道获取对应往程电子交通凭证，下载为文本 PDF 后上传。"
+    },
+    {
+      "clause_id": "D02",
+      "title": "返程交通材料",
+      "condition": {
+        "always": true
+      },
+      "requirement_key": "return_transport",
+      "required": true,
+      "min_count": 1,
+      "body": "根据返程方式提供一份能够说明从目的城市返回出发城市的交通凭证。",
+      "why_needed": "证明本次差旅的返程行程。",
+      "required_fields": [
+        "passenger_name",
+        "travel_date",
+        "origin",
+        "destination"
+      ],
+      "how_to_supply": "从原购票渠道获取对应返程电子交通凭证，下载为文本 PDF 后上传。"
+    },
+    {
+      "clause_id": "D03",
+      "title": "会议通知",
+      "condition": {
+        "trip_type": "conference"
+      },
+      "requirement_key": "conference_notice",
+      "required": true,
+      "min_count": 1,
+      "body": "会议差旅应提供类别对应、活动名称可识别、城市及期间与本次差旅相符的会议通知。通知名称与表单不同只提示核对，不阻断材料齐套。",
+      "why_needed": "确认本次会议活动及安排。",
+      "required_fields": [
+        "activity_title",
+        "activity_city",
+        "activity_start",
+        "activity_end"
+      ],
+      "how_to_supply": "向会议组织方获取文本 PDF 通知；名称缺失时核对并修正，城市和期间须符合本次差旅。"
+    },
+    {
+      "clause_id": "D04",
+      "title": "培训通知",
+      "condition": {
+        "trip_type": "training"
+      },
+      "requirement_key": "training_notice",
+      "required": true,
+      "min_count": 1,
+      "body": "培训差旅应提供类别对应、活动名称可识别、城市及期间与本次差旅相符的培训通知。通知名称与表单不同只提示核对，不阻断材料齐套。",
+      "why_needed": "确认本次培训活动及安排。",
+      "required_fields": [
+        "activity_title",
+        "activity_city",
+        "activity_start",
+        "activity_end"
+      ],
+      "how_to_supply": "向培训组织方获取文本 PDF 通知；名称缺失时核对并修正，城市和期间须符合本次差旅。"
+    },
+    {
+      "clause_id": "D05",
+      "title": "住宿发票",
+      "condition": {
+        "has_lodging": true
+      },
+      "requirement_key": "lodging_invoice",
+      "required": true,
+      "min_count": 1,
+      "body": "本次发生住宿时，应提供本次差旅在目的城市的住宿发票。凭证应能识别商户、入住人、住宿城市及入住和离店日期。",
+      "why_needed": "以发票自身信息确认本次差旅在目的城市的住宿归属。",
+      "required_fields": [
+        "merchant_name",
+        "guest_name",
+        "hotel_city",
+        "stay_start",
+        "stay_end"
+      ],
+      "how_to_supply": "获取备注含入住人、住宿城市、入住日期和离店日期的文本 PDF 住宿发票；缺少必要字段时核对原件并修正。无需依赖住宿明细，同城另一家酒店的发票满足自身归属条件即可。"
+    },
+    {
+      "clause_id": "D06",
+      "title": "住宿明细",
+      "condition": {
+        "has_lodging": true
+      },
+      "requirement_key": "lodging_detail",
+      "required": false,
+      "min_count": 1,
+      "body": "本次发生住宿时，住宿明细为可选材料，不影响本次材料齐套；已上传且明确匹配本次差旅的首份明细可随材料包整理。",
+      "why_needed": "提供可选住宿明细，便于核对入住信息及整理附件。",
+      "required_fields": [
+        "guest_name",
+        "hotel_name",
+        "hotel_city",
+        "stay_start",
+        "stay_end"
+      ],
+      "how_to_supply": "无需为齐套补充住宿明细；如提供，应能识别入住人、酒店、城市及入住和离店日期，待确认明细不导出且不阻断打包。"
+    },
+    {
+      "clause_id": "D07",
+      "title": "已申报市内交通",
+      "condition": {
+        "has_local_transport": true
+      },
+      "requirement_key": "local_transport",
+      "required": true,
+      "min_count": 1,
+      "body": "申报市内交通时，至少提供一份与本次差旅关联的市内交通凭证。",
+      "why_needed": "提供已申报市内交通的材料依据。",
+      "required_fields": [
+        "service_date",
+        "merchant_name"
+      ],
+      "how_to_supply": "从原服务渠道获取对应市内交通电子凭证的文本 PDF。"
+    },
+    {
+      "clause_id": "D08",
+      "title": "未申报市内交通",
+      "condition": {
+        "has_local_transport": false
+      },
+      "requirement_key": "local_transport",
+      "required": false,
+      "min_count": 1,
+      "body": "未申报市内交通时，市内交通凭证为可选附件，不影响本次材料齐套。",
+      "why_needed": "说明本次清单的可选范围。",
+      "required_fields": [],
+      "how_to_supply": "无需补充；如实际需要申报，可修改差旅信息后上传对应凭证。"
+    }
+  ],
+  "notes": [
+    "根据真实API返回的demo-travel-v1.2知识库D01-D08条款还原。来源证据：platform/agentarts/knowledge/evidence/v12-migration-clauses.json。",
+    "docs/demo/demo-travel-v1.2.json为本地制度真源；policies/demo-travel-v1.2.json为运行时副本。",
+    "通知名称不同只提示核对；住宿发票独立匹配自身归属；住宿明细可选，匹配的首份明细可随包整理。"
+  ]
+}

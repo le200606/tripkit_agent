@@ -1,5 +1,7 @@
 # P0.2 材料识别Workflow配置
 
+> 以下P0.2/P2.2为历史已发布配置；2026-11-26路线工具草稿以文末Task 7记录为准，尚未发布替代历史版本。
+
 状态：已在租户中发布部署，P0.2 后端真实调用已通过。
 
 单Agent名称travel-material-agent；Workflow名称recognize_material_workflow。
@@ -39,3 +41,26 @@ HTTP插件认证在平台配置，密钥不进入LLM提示词。后端查询同�
 ```
 
 后续维护沿用现有资源：核对结构化输出与recognition-schema.json一致；保留结束节点result←LLM.raw_output、回复{{result}}、输出参数为空；如调整Workflow，发布后更新travel-material-agent引用版本并发布Agent，不新增Agent或Workflow。历史未通过证据保留在tmp/p2.2/live/及早期recheck目录中，不覆盖；最终P2.2验收索引见tmp/p2.2/final-acceptance.json。
+
+
+## 2026-11-26 Task 7 原Workflow草稿核对
+
+用户报告：Workflow v2.0、Agent v2.0；业务插件travel_material_tools已发布v3.0。当前路线检查改动仅在原Workflow草稿，尚未发布Workflow或更新/发布Agent，不能将本地网页旧识别结果视为新草稿输出。
+
+```text
+开始 → read_pdf_pages → 大模型(raw_output原五字段) → 解析材料 → 路线分流
+  non_transport ───────────────────────────────────────→ 汇总识别结果
+  missing_location ────────────────────────────────────→ 汇总识别结果
+  ELSE → check_transport_route → 合并材料(result) ───────→ 汇总识别结果 → 结束
+```
+
+正式工具输入task_id/document_id引用开始节点；transport_type/origin_text/destination_text引用解析材料；Content-Type固定application/json。合并七个路线输入引用正式工具，material_json引用解析材料。两节点均开启异常处理、900秒、不重试、中断流程；900秒仅为已观察节点设置，不代表全局请求预算。
+
+汇总同一String组包含解析材料.short_result和合并材料.result，策略为第一个非空值。结束result通过下拉引用汇总分组输出，指定回复{{result}}，输出参数为空，结构化信息关闭。顶部隔离probe节点未连接正式路径。
+
+用户截图已验证高铁、飞机、非交通、缺地点与12页合成样本；多页正常链路7.74秒。约5秒查询和多页输入的组合测试由用户决定跳过。详细任务/文件ID、错误流转、实测耗时与未验证边界见[路线工具记录](transport-route-check.md#2026-11-26-task-7-实测收尾当前状态优先于历史待测描述)。平台导出备份及恢复验证尚未取得；Task 8发布与应用端到端验收仍待执行。
+
+
+## 2026-11-26 Task 8 发布状态更新（优先于上文草稿状态）
+
+用户确认原Workflow v3.0及原travel-material-agent v3.0均部署成功，Agent已更新Workflow引用；业务插件v3.0。Agent识别分支明确原样保留顶层route_check（含null），补齐建议分支保持原约束。本地已发布应用验证合成高铁往返、非交通材料、会议4/4齐套和ZIP原件一致；API自动验收飞机往返及地点编辑/确认约束12项通过。详见transport-route-check.md末尾Task 8记录及tmp/task8-acceptance/。真实票据、原始失败SSE抓包与平台导出恢复证据未补齐，不标成全范围验收完成。

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class PackageResult(BaseModel):
@@ -36,12 +36,36 @@ MaterialType = Literal['rail_ticket', 'flight_document', 'lodging_invoice', 'lod
                            'payment_proof', 'other']
 
 
+class EndpointResolution(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    text: str | None
+    state: Literal['resolved', 'unknown']
+    city: str | None
+    poi_id: str | None
+
+
+class RouteCheck(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    status: Literal['matched', 'mismatched', 'unknown']
+    direction: Literal['outbound', 'return'] | None
+    transport_type: Literal['rail', 'flight']
+    origin: EndpointResolution
+    destination: EndpointResolution
+    source: str
+    reason: str
+
+
 class RecognitionResult(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
     document_id: str
     material_type: MaterialType
     fields: dict[str, str | None]
     evidence: dict
     ambiguities: list[str]
+    route_check: RouteCheck | None = None
 
 
 class AssignmentConfirmation(BaseModel):
@@ -53,3 +77,13 @@ class DocumentPatch(BaseModel):
     fields: dict[str, str | None] | None = None
     material_type: MaterialType | None = None
     assignment_confirmation: AssignmentConfirmation | None = None
+
+
+class TransportRouteCheckRequest(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+
+    task_id: str = Field(min_length=1)
+    document_id: str = Field(min_length=1)
+    transport_type: Literal['rail', 'flight']
+    origin_text: str | None
+    destination_text: str | None

@@ -34,7 +34,7 @@ def explain(context: dict, clauses: list) -> list:
     """Keep the explainer interface; policy text now comes from the bound KB."""
     result = invoke({'operation': 'explain_gaps', 'task_id': context['id'],
                      'task': context, 'policy_version': context['policy_version'],
-                     'instruction': '从已绑定的demo-travel-v1知识库检索同版本且适用当前缺项的制度条款，'
+                     'instruction': f"从已绑定的知识库检索{context['policy_version']}同版本且适用当前缺项的制度条款，"
                      '结合当前missing/pending_keys生成缺什么/为什么/怎么补。不要调用识别Workflow。'
                      '只输出JSON对象：items数组，每项含requirement_key,missing_what,why_needed,how_to_supply,clause_ids。'})
     return result['items']

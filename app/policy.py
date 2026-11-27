@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-POLICY = json.loads((Path(__file__).resolve().parents[1] / 'policies/demo-travel-v1.json').read_text(encoding='utf-8'))
+POLICY = json.loads((Path(__file__).resolve().parents[1] / 'policies/demo-travel-v1.2.json').read_text(encoding='utf-8'))
 
 
 def build_requirements(trip):

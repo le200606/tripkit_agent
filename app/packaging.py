@@ -50,9 +50,11 @@ def build_package(service, task_id: str) -> PackageResult:
     docs = {d['id']: d for d in task['documents']}
     rows = []
     for requirement in task['requirements']:
-        if not requirement['required']:
+        if not requirement['required'] and requirement['key'] != 'lodging_detail':
             continue
-        match = next(m for m in task['matches'] if m['requirement_key'] == requirement['key'] and m['state'] == 'satisfied')
+        match = next((m for m in task['matches'] if m['requirement_key'] == requirement['key'] and m['state'] == 'satisfied'), None)
+        if match is None:
+            continue
         doc = docs[match['document_id']]
         relative = export_path(requirement['key'], doc['recognition']['fields'], doc['recognition']['material_type'])
         target = package_root / relative
