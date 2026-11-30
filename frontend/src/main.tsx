@@ -18,5 +18,5 @@ function App(){const[task,setTask]=useState<Task|null>(null),[loading,setLoading
   load();window.addEventListener('popstate',onNavigation);
   return()=>{request?.abort();window.removeEventListener('popstate',onNavigation);};},[]);
  if(loading)return <main>正在读取任务…</main>;if(error)return <main role="alert">{error}</main>;
- return task?<TaskWorkspace initial={task}/>:<TaskForm onCreated={t=>{history.pushState(null,'','/tasks/'+t.id);setTask(t);}}/>;
+ return task?<TaskWorkspace key={task.id} initial={task} onReturnCreate={()=>{history.pushState(null,'','/');window.dispatchEvent(new PopStateEvent('popstate'));}}/>:<TaskForm onCreated={t=>{history.pushState(null,'','/tasks/'+t.id);setTask(t);}}/>;
 }createRoot(document.getElementById('root')!).render(<App/>);
